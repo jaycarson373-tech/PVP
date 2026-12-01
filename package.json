@@ -1,0 +1,28 @@
+{
+  "name": "pvp",
+  "version": "1.0.0",
+  "description": "PVP: sealed rounds and open duels on Elysium prices",
+  "scripts": {
+    "compile": "hardhat compile && node scripts/export.cjs",
+    "test": "hardhat test",
+    "dev": "npm --prefix web run dev",
+    "build": "npm --prefix web run build"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-network-helpers": "^1.0.12",
+    "@nomicfoundation/hardhat-viem": "^2.0.6",
+    "@types/chai": "^4.3.20",
+    "@types/chai-as-promised": "^7.1.8",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.10.2",
+    "@uniswap/v4-core": "^1.0.2",
+    "chai": "^4.5.0",
+    "chai-as-promised": "^7.1.2",
+    "hardhat": "^2.22.17",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.7.2",
+    "viem": "^2.21.55"
+  },
+  "private": true
+}
