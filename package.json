@@ -1,10 +1,14 @@
 {
   "name": "pvp",
   "version": "1.0.0",
-  "description": "PVP: sealed rounds and open duels on Elysium prices",
+  "description": "PVP: sealed rounds and open duels on Elysium prices; fees buy and burn $PVP",
   "scripts": {
     "compile": "hardhat compile && node scripts/export.cjs",
     "test": "hardhat test",
+    "deploy": "hardhat run scripts/deploy.ts --network elysium",
+    "deploy:rehearse": "REHEARSE=1 hardhat run scripts/deploy.ts",
+    "node": "hardhat node --port 8548",
+    "e2e": "node scripts/e2e.cjs",
     "dev": "npm --prefix web run dev",
     "build": "npm --prefix web run build"
   },

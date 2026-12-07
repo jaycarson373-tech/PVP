@@ -4,3 +4,5 @@ cache/
 dist/
 scratch/
 .env*
+deployments/rehearsal.json
+e2e-out/

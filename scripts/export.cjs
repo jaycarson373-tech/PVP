@@ -1,3 +1,7 @@
-// Copies the PvpArena ABI and bytecode into the web app.
-const a = require('../artifacts/contracts/PvpArena.sol/PvpArena.json');
-require('fs').writeFileSync(__dirname + '/../web/src/generated/pvp.ts', '// Generated from the Hardhat build: npm run compile\nexport const pvpAbi = ' + JSON.stringify(a.abi) + ' as const;\nexport const pvpBytecode = ' + JSON.stringify(a.bytecode) + ' as `0x${string}`;\n');
+// Copies the contract ABIs into the web app (npm run compile).
+const fs = require('fs');
+const abi = (p) => JSON.stringify(require(`../artifacts/contracts/${p}`).abi);
+fs.writeFileSync(__dirname + '/../web/src/generated/abi.ts',
+  '// Generated from the Hardhat build: npm run compile\n' +
+  `export const pvpAbi = ${abi('PvpArena.sol/PvpArena.json')} as const;\n` +
+  `export const burnAbi = ${abi('BurnEngine.sol/BurnEngine.json')} as const;\n`);
