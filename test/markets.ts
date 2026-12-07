@@ -37,8 +37,9 @@ describe("markets", () => {
     const [kntq] = await arena.read.depthOf([KNTQ_POOL, true]);
     expect(kntq > parseEther("1000") && kntq < parseEther("20000")).to.equal(true); // a few thousand HYPE: 1 h and 4 h markets only
     await expect(arena.write.openMarket([KNTQ_POOL, 300, false])).to.be.rejectedWith("ShallowPool");
-    // PERPME/HYPE keeps one observation: no hour of history, so no market of any length
-    await expect(arena.write.openMarket([PERPME_POOL, 14400, false])).to.be.rejectedWith("ThinOracle");
+    // PERPME/HYPE (~130 HYPE deep, one oracle slot): no market of any length. Which check trips first
+    // depends on how long the pool has been quiet (a single observation older than an hour reads as history).
+    await expect(arena.write.openMarket([PERPME_POOL, 14400, false])).to.be.rejectedWith(/ThinOracle|ShallowPool/);
   });
 
   it("only real WHYPE pools, valid periods, one market per pool, period and question", async () => {

@@ -3,80 +3,257 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>PVP — players against players on Elysium</title>
-  <meta name="description" content="Sealed up/down rounds and open duels on Elysium prices. Your side stays hidden until the round ends. Winners take the losers' stakes; there is no house." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/src/style.css" />
+  <title>PVP · Up vs down on Elysium</title>
+  <meta name="description" content="Sealed up/down rounds and 1v1 duels on Elysium pool prices. Your side stays hidden until the round ends. Winners take the losers' stakes; there is no house. Fees buy and burn $PVP." />
+  <meta name="theme-color" content="#05080a" />
+  <meta property="og:title" content="PVP · Up vs down on Elysium" />
+  <meta property="og:description" content="Players against players. Sealed sides, no house, fees burn $PVP." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2305080a'/%3E%3Cpath d='M6 21 13 11l3 5' stroke='%236ff3e6' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Cpath d='m16 16 3 5 7-10' stroke='%23ff8fd0' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
 </head>
 <body>
   <canvas id="field" aria-hidden="true"></canvas>
   <header class="bar">
-    <a class="brand" href="#"><span class="up">P</span><span class="vs">v</span><span class="dn">P</span></a>
-    <nav><a href="#arena">Arena</a><a href="#duels">Duels</a><a href="#mine">My rounds</a><a href="#rules">Rules</a></nav>
-    <button id="connect" class="btn ghost">Connect</button>
+    <a class="brand" href="#/" aria-label="PVP home"><span class="up">P</span><span class="vs">v</span><span class="dn">P</span></a>
+    <nav id="nav" aria-label="Main">
+      <a href="#/arena" data-nav="arena">Arena</a>
+      <a href="#/duels" data-nav="duels">Duels</a>
+      <a href="#/board" data-nav="board">Leaderboard</a>
+      <a href="#/burn" data-nav="burn">$PVP burn</a>
+      <a href="#/docs" data-nav="docs">Docs</a>
+    </nav>
+    <span class="net"><i></i>Elysium</span>
+    <button id="connect" class="btn small">Connect</button>
+    <button id="menu" class="menu-btn" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
   </header>
+  <div id="banner" class="banner" hidden></div>
 
   <main>
-    <section class="hero">
-      <p class="kicker">Elysium · no house · no book · no peeking</p>
-      <h1><span class="up">Up</span> <i>vs</i> <span class="dn">down.</span><br />Nobody sees your side.</h1>
-      <p class="lede">Stake HYPE on where a price goes next. Your side goes on chain as a hash, so no bot or whale can read which way the pot leans until the round is over. Then the winners split everything the losers staked. Or call someone out in a duel.</p>
-      <div class="stats"><div><b id="s-markets">–</b><small>markets</small></div><div><b id="s-pot">–</b><small>HYPE in open rounds</small></div><div><b id="s-duels">–</b><small>open duels</small></div></div>
-      <div id="nodeploy" class="notice" hidden>
-        <b>PVP isn't deployed on this site yet.</b> Set <code>VITE_PVP</code>, or deploy it from your wallet. Fees (2% of winnings) go to:
-        <input id="sink" placeholder="fee address (default: your wallet)" />
-        <button id="deploy" class="btn">Deploy PVP</button><span id="deploy-out" class="mono"></span>
+    <!-- ================================================================ HOME -->
+    <section data-view="home">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="kicker"><span class="dot"></span>Elysium · players vs players · no house</p>
+          <h1><span class="up">Up</span> <i>vs</i> <span class="dn">down.</span><br />Nobody sees your&nbsp;side.</h1>
+          <p class="lede">Stake HYPE on where an Elysium price goes next. Your side goes on chain as a hash, so no bot or whale can read the pot. When the round ends, the winners split everything the losers staked. Or call someone out in a duel.</p>
+          <div class="cta">
+            <a class="btn big" href="#/arena">Enter the arena</a>
+            <a class="btn big ghost" href="#how">How a round works</a>
+          </div>
+          <dl class="stats">
+            <div><dt>HYPE in open rounds</dt><dd id="s-pot">–</dd></div>
+            <div><dt>Live markets</dt><dd id="s-markets">–</dd></div>
+            <div><dt>Open duels</dt><dd id="s-duels">–</dd></div>
+            <div><dt>$PVP burned</dt><dd id="s-burned">–</dd></div>
+          </dl>
+        </div>
+        <aside class="hero-card" id="featured" aria-live="polite"><div class="skeleton"></div></aside>
+      </div>
+
+      <div id="how" class="how">
+        <div class="section-head"><p class="eyebrow">A round in 10 seconds</p><h2>Seal. Run. Split.</h2></div>
+        <div class="timeline" aria-hidden="true">
+          <div class="seg seal"><b>Seal</b><span>one period</span></div>
+          <div class="seg run"><b>Run</b><span>one period</span></div>
+          <div class="seg reveal"><b>Reveal</b><span>6 hours</span></div>
+          <i class="cursor"></i>
+        </div>
+        <ol class="steps">
+          <li><span class="n">01</span><h3>Pick a side, stake HYPE</h3><p>Up or down. Only a hash of your side goes on chain, so the pot can't be read or front-run.</p></li>
+          <li><span class="n">02</span><h3>Entries close, the price runs</h3><p>The start price is averaged over the first part of the run, the end price over the last. Both are measured after entries close.</p></li>
+          <li><span class="n">03</span><h3>Reveal, winners split the pot</h3><p>Open your side once the round ends. Revealed winners take the losers' stakes pro rata, less 2%. Unrevealed stakes lose.</p></li>
+        </ol>
+        <div class="example">
+          <p><b>Example.</b> The pot has <span class="up">40 HYPE up</span> and <span class="dn">25 HYPE down</span>. You staked 10 down, and HYPE falls.</p>
+          <p class="mono">you get 10 + 40 × 10⁄25 × 0.98 = <b class="dn">25.68 HYPE</b></p>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="section-head row-head"><div><p class="eyebrow">Live markets</p><h2>Rounds closing now</h2></div><a class="btn ghost" href="#/arena">All markets →</a></div>
+        <div id="home-markets" class="grid"></div>
+      </div>
+
+      <div class="block split">
+        <div>
+          <p class="eyebrow">Duels</p>
+          <h2>Call someone out.</h2>
+          <p class="muted">Post a side and a stake on any market. Whoever takes the other side matches it. One period later anyone settles, and the winner takes both stakes less 2%.</p>
+          <a class="btn" href="#/duels">Open the duel lobby</a>
+        </div>
+        <div id="home-duels" class="panel list"></div>
+      </div>
+
+      <div class="block burnband">
+        <div>
+          <p class="eyebrow">Fees</p>
+          <h2>Every fee burns <span class="grad">$PVP</span>.</h2>
+          <p class="muted">The only fee is 2% of winnings. It goes to a burn engine that can do one thing: buy $PVP in its Montra pool and send it to the dead address. No withdraw function, no treasury.</p>
+          <a class="btn ghost" href="#/burn">Burn stats →</a>
+        </div>
+        <div id="home-burn" class="burn-mini"></div>
+      </div>
+
+      <div class="block truth">
+        <div class="section-head"><p class="eyebrow">Straight talk</p><h2>What's true, and what isn't.</h2></div>
+        <div class="cards">
+          <article><h3 class="up">No house</h3><p>You play against other players. The contracts hold stakes and pay winners; they never take a side.</p></article>
+          <article><h3 class="up">No admin</h3><p>No owner, no pause, no upgrade on the arena. The rules are constants in the code.</p></article>
+          <article><h3 class="dn">Unaudited</h3><p>The contracts have not had an external audit. Stake only what you can afford to lose.</p></article>
+          <article><h3 class="dn">Prices can be pushed</h3><p>Results come from pool TWAPs. Moving one costs real money, more on deep pools and long windows, but it's possible.</p></article>
+        </div>
+        <p class="center"><a href="#d-risks">Read the rules and risks →</a></p>
       </div>
     </section>
 
-    <section id="arena">
-      <div class="head"><h2>The arena</h2><button id="refresh" class="btn ghost small">Refresh</button></div>
-      <div id="markets" class="grid"><p class="muted">Loading…</p></div>
-      <details class="open-market"><summary>Open a market</summary>
-        <div class="row">
-          <label>Pool<select id="om-pool"></select></label>
-          <label>Or any WHYPE pool address<input id="om-addr" placeholder="0x… (Uniswap v3 or Ramses V3)" /></label>
-          <label>Round length<select id="om-period"><option value="300">5 min</option><option value="900" selected>15 min</option><option value="3600">1 hour</option><option value="14400">4 hours</option></select></label>
-          <button id="om-go" class="btn">Open</button>
+    <!-- ================================================================ ARENA -->
+    <section data-view="arena" hidden>
+      <div class="page-head">
+        <div><p class="eyebrow">The arena</p><h1 class="h1-sm">Markets</h1></div>
+        <div class="chips" id="period-chips" aria-label="Round length">
+          <button class="chip on" data-period="0">All</button><button class="chip" data-period="300">5m</button><button class="chip" data-period="900">15m</button><button class="chip" data-period="3600">1h</button><button class="chip" data-period="14400">4h</button>
         </div>
-        <p id="om-msg" class="mono small"></p>
-      </details>
+      </div>
+      <div id="reveal-alert" class="alert" hidden></div>
+      <div id="markets" class="grid"></div>
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-head"><h2 class="h3">My rounds</h2><button id="refresh" class="btn ghost small">Refresh</button></div>
+          <div id="my-list" class="list"><p class="muted small">Connect a wallet to see your rounds.</p></div>
+        </div>
+        <details class="panel open-market">
+          <summary><span class="h3">Open a market</span><span class="muted small">Anyone can, on a deep WHYPE pool</span></summary>
+          <div class="form">
+            <label>Pool<select id="om-pool"></select></label>
+            <label>Or any WHYPE pool address<input id="om-addr" placeholder="0x… (Uniswap v3 or Ramses V3)" autocomplete="off" /></label>
+            <label>Question<select id="om-q"><option value="0">The token, priced in HYPE</option><option value="1">HYPE, priced in the token</option></select></label>
+            <label>Round length<select id="om-period"><option value="300">5 min (needs 20,000 HYPE depth)</option><option value="900">15 min (5,000 HYPE)</option><option value="3600" selected>1 hour (1,000 HYPE)</option><option value="14400">4 hours (250 HYPE)</option></select></label>
+            <button id="om-go" class="btn">Open market</button>
+            <p id="om-msg" class="mono small msg"></p>
+          </div>
+        </details>
+      </div>
     </section>
 
-    <section id="duels">
-      <div class="head"><h2>Duels</h2></div>
-      <div class="two">
-        <div class="panel">
-          <h3>Call someone out</h3>
+    <!-- ================================================================ DUELS -->
+    <section data-view="duels" hidden>
+      <div class="page-head"><div><p class="eyebrow">1 v 1</p><h1 class="h1-sm">Duel lobby</h1></div></div>
+      <div class="two-col duel-cols">
+        <div class="panel post">
+          <h2 class="h3">Post a duel</h2>
           <label>Market<select id="du-market"></select></label>
-          <div class="pick"><button class="side up on" data-dside="up">Up</button><button class="side dn" data-dside="down">Down</button></div>
-          <label>Stake (HYPE)<input id="du-stake" type="number" min="0.01" step="0.01" value="1" /></label>
+          <div class="pick"><button class="side up on" data-dside="up">▲ Up</button><button class="side dn" data-dside="down">▼ Down</button></div>
+          <label>Stake (HYPE)<input id="du-stake" type="number" min="0.01" step="0.01" value="1" inputmode="decimal" /></label>
           <label>Open for<select id="du-deadline"><option value="3600">1 hour</option><option value="21600">6 hours</option><option value="86400" selected>1 day</option></select></label>
           <button id="du-go" class="btn wide">Post duel</button>
-          <p id="du-msg" class="mono small"></p>
+          <p id="du-msg" class="mono small msg"></p>
+          <p class="muted small">A duel runs one market period from the moment it's taken. Its start price is measured after that, so neither side has seen it.</p>
         </div>
-        <div class="panel"><h3>The board</h3><div id="du-list" class="muted small">Loading…</div></div>
+        <div class="stack">
+          <div class="panel"><div class="panel-head"><h2 class="h3">Open challenges</h2><span id="du-open-n" class="pill"></span></div><div id="du-open" class="list"></div></div>
+          <div class="panel"><div class="panel-head"><h2 class="h3">Live</h2></div><div id="du-live" class="list"></div></div>
+          <div class="panel"><div class="panel-head"><h2 class="h3">Settled</h2></div><div id="du-done" class="list"></div></div>
+        </div>
       </div>
     </section>
 
-    <section id="mine">
-      <div class="head"><h2>My rounds</h2></div>
-      <div id="my-list" class="panel muted small">Connect to see your rounds.</div>
+    <!-- ================================================================ BOARD -->
+    <section data-view="board" hidden>
+      <div class="page-head"><div><p class="eyebrow">History</p><h1 class="h1-sm">Leaderboard</h1></div></div>
+      <div class="two-col board-cols">
+        <div class="panel"><div class="panel-head"><h2 class="h3">Top players</h2><span class="muted small">net HYPE won or lost in finished rounds and duels</span></div><div id="leaders" class="table-wrap"></div></div>
+        <div class="panel"><div class="panel-head"><h2 class="h3">Recent rounds</h2></div><div id="history" class="table-wrap"></div></div>
+      </div>
     </section>
 
-    <section id="rules" class="rules">
-      <h2>Rules, all in the contract</h2>
-      <div class="cards">
-        <article><h3>1 · Seal</h3><p>While a round is open you stake HYPE with the hash of your side. Your salt comes from a signature in your wallet, so you can reveal from any device.</p></article>
-        <article><h3>2 · Run</h3><p>When entries close, the round runs for one period. Start and end prices are time-weighted averages over fixed windows from a real Uniswap v3 / Ramses pool: calling early or late changes nothing.</p></article>
-        <article><h3>3 · Reveal</h3><p>Six hours to open your side. An unrevealed stake counts as losing. Revealed winners split all losing stakes pro rata.</p></article>
-        <article><h3>4 · Refund</h3><p>A flat price, an unreadable price, or a round with no revealed winner refunds everyone in full, fee-free.</p></article>
+    <!-- ================================================================ BURN -->
+    <section data-view="burn" hidden>
+      <div class="page-head"><div><p class="eyebrow">Buy and burn</p><h1 class="h1-sm"><span class="grad">$PVP</span> burn</h1></div></div>
+      <div id="burn-stats" class="kpis"></div>
+      <div class="two-col">
+        <div class="panel">
+          <h2 class="h3">Where every fee goes</h2>
+          <ol class="flow">
+            <li><b>2% of winnings</b><span>taken only from what winners win; refunds pay nothing</span></li>
+            <li><b>Arena</b><span>fees wait here; anyone can push them on with <code>flushFees</code></span></li>
+            <li><b>Burn engine</b><span>buys $PVP with HYPE in its Montra Uniswap v4 pool, with a minimum out, capped per run, at most once per cooldown</span></li>
+            <li><b>0x…dEaD</b><span>every token bought goes to the dead address</span></li>
+          </ol>
+          <div class="row-btns"><button id="flush" class="btn">Flush fees to the engine</button><span id="flush-msg" class="mono small msg"></span></div>
+        </div>
+        <div class="panel"><h2 class="h3">Engine rules</h2><div id="engine-rules" class="rules-list"></div></div>
       </div>
-      <p class="muted small">Fee: 2% of winnings, nothing on refunds. No owner, no admin, no upgrades. Prices are pool TWAPs, which a large trader can move; thin pools are riskier. Unaudited: stake only what you can lose.</p>
+    </section>
+
+    <!-- ================================================================ DOCS -->
+    <section data-view="docs" hidden>
+      <div class="page-head"><div><p class="eyebrow">Docs</p><h1 class="h1-sm">Rules, prices, risks</h1></div></div>
+      <div class="docs">
+        <nav class="toc" aria-label="Docs">
+          <a href="#d-rounds">Rounds</a><a href="#d-duels">Duels</a><a href="#d-prices">Prices</a><a href="#d-markets">Markets</a><a href="#d-fees">Fees &amp; burn</a><a href="#d-risks">Risks</a><a href="#d-faq">FAQ</a><a href="#d-contracts">Contracts</a>
+        </nav>
+        <article class="prose">
+          <h2 id="d-rounds">Rounds</h2>
+          <p>Every market runs back-to-back rounds of one period: 5 minutes, 15 minutes, 1 hour or 4 hours. A round has three phases.</p>
+          <ol>
+            <li><b>Seal (one period).</b> Stake HYPE (minimum 0.01) with a commitment, <code>keccak256(side, salt, you, market, round)</code>. You can add to your stake with the same commitment. Nobody, the contract included, can tell which side you picked.</li>
+            <li><b>Run (one period).</b> Entries are closed. The start and end prices are measured during this phase.</li>
+            <li><b>Reveal (6 hours).</b> Open your side with your salt. When the window closes, winners claim.</li>
+          </ol>
+          <p><b>Who wins.</b> If the end price is above the start price, UP wins; below, DOWN wins. Revealed winners split all losing stakes pro rata to their own stake. Unrevealed stakes count as losing, whichever side they were on.</p>
+          <p><b>Refunds.</b> Everyone gets their full stake back, fee-free, if the price is exactly flat, if nobody on the winning side revealed, or if the round's prices could not be recorded (see Prices).</p>
+          <p><b>Your salt.</b> The site derives it from a wallet signature, so the same wallet can reveal from any device. It also keeps your side in this browser. Wallets that don't sign deterministically (some hardware and smart wallets) should reveal from the browser they entered from.</p>
+
+          <h2 id="d-duels">Duels</h2>
+          <p>A maker posts a market, a side and a stake, open until a deadline. A taker matches the stake exactly. The duel runs one market period from the moment it's taken, with start and end prices measured the same way as a round's. Then anyone can settle: the winner receives both stakes less 2% of the stake won, and a flat price refunds both. The maker can cancel an untaken duel at any time; once it has expired anyone can, and the stake goes back to the maker.</p>
+
+          <h2 id="d-prices">Prices</h2>
+          <p>Results come from the time-weighted average tick of a real Uniswap v3 or Ramses V3 WHYPE pool on Elysium, never from a single trade.</p>
+          <ul>
+            <li><b>Start price:</b> the average over the first <i>window</i> of the run. <b>End price:</b> the average over its last <i>window</i>. Both are measured after entries close, so nobody who can still enter has seen either.</li>
+            <li><b>Window:</b> half the period for 5 and 15 minute markets (150 s, 450 s), a quarter for 1 and 4 hour markets (15 min, 1 h).</li>
+            <li><b>Recording:</b> prices are written on chain by entries in later rounds, by reveals, by claims, or by anyone calling <code>price(market, round)</code>.</li>
+          </ul>
+          <p><b>Why a round can't be griefed into a refund.</b> A pool stores at most one price observation per block timestamp, and Elysium timestamps are whole seconds (its ~0.1 s blocks share them), so even someone trading in every block adds at most one observation a second. A market only takes stakes once its pool keeps <code>period + 1 hour + 60</code> observations (3,960 for 5 minutes, 18,060 for 4 hours). So from the moment a round's entries close until an hour after it ends, both of its prices are readable however hard anyone churns the pool, and the first reveal records them. A round is voided only if nobody at all recorded its prices in that time and they have since rolled out of the pool's memory.</p>
+
+          <h2 id="d-markets">Markets</h2>
+          <p>Anyone can open a market on a WHYPE pool from the Uniswap v3 or Ramses V3 factory. The pool needs an hour of price history and enough depth for the period, measured as the hour's time-weighted in-range liquidity in HYPE, so it can't be faked with liquidity parked for a moment.</p>
+          <div class="table-wrap"><table class="t"><thead><tr><th>Round</th><th>Window</th><th>Min depth</th><th>Oracle slots</th></tr></thead>
+            <tbody><tr><td>5 min</td><td>150 s</td><td>20,000 HYPE</td><td>3,960</td></tr><tr><td>15 min</td><td>450 s</td><td>5,000 HYPE</td><td>4,560</td></tr><tr><td>1 hour</td><td>15 min</td><td>1,000 HYPE</td><td>7,260</td></tr><tr><td>4 hours</td><td>1 hour</td><td>250 HYPE</td><td>18,060</td></tr></tbody></table></div>
+          <p>Opening a market grows the pool's oracle by up to 600 slots (about 13.5M gas). <code>warm(market)</code> grows it further, and the market starts taking stakes once the pool has switched to the larger buffer.</p>
+
+          <h2 id="d-fees">Fees &amp; burn</h2>
+          <p>2% of winnings, nothing on refunds. Fees accrue in the arena, and <code>flushFees()</code> (anyone can call it) sends them to the burn engine. The engine's only action is to buy $PVP in its Montra Uniswap v4 pool and send it to <code>0x…dEaD</code>. Its operator runs burns with a minimum out, at most once per cooldown and capped per run; if the operator goes quiet for a day, anyone can run a smaller burn. The engine has no withdraw function. Its owner can only change the operator.</p>
+
+          <h2 id="d-risks">Risks</h2>
+          <ul class="risks">
+            <li><b>Unaudited.</b> The contracts are tested on an Elysium fork but have not been audited. Bugs can lose funds.</li>
+            <li><b>Price manipulation.</b> A TWAP is expensive to move, not impossible to move. A large trader can push a pool's average, especially a thinner pool's. Depth gates and long windows raise the cost; they don't remove it.</li>
+            <li><b>Liquidity can leave.</b> Depth is checked when a market opens. LPs can withdraw later.</li>
+            <li><b>Lose your salt, lose your stake.</b> Reveal within 6 hours of the round's end, ideally in the first hour.</li>
+            <li><b>Unrevealed stakes lose,</b> even if you were right.</li>
+            <li><b>Pari-mutuel odds.</b> Your payout depends on how much the other side staked, which you can't see when you enter.</li>
+            <li><b>$PVP is a memecoin.</b> Burns don't guarantee its price. Nothing here is investment advice.</li>
+          </ul>
+
+          <h2 id="d-faq">FAQ</h2>
+          <details><summary>Is there a house edge?</summary><p>No. The only cut is the 2% fee on winnings, and it is burned, not kept.</p></details>
+          <details><summary>Can the team change the rules or take the stakes?</summary><p>No. The arena has no owner and no upgrade path. The burn engine's owner can only name the operator that triggers burns.</p></details>
+          <details><summary>What if I forget to reveal?</summary><p>Your stake counts as losing. If nobody on the winning side reveals, everyone is refunded.</p></details>
+          <details><summary>Why can't I see the pot split?</summary><p>That's the point: sides are sealed until the round ends, so nobody can pile onto the side that's already winning.</p></details>
+          <details><summary>Why is a market "warming up"?</summary><p>Its pool's price memory is still growing to the size the market needs. Anyone can call <code>warm</code>; the pool switches over once it has traded through its old buffer.</p></details>
+          <details><summary>Which wallet should I use?</summary><p>Any EVM browser wallet that can add Elysium (chain id 99901). Prefer one that signs messages deterministically so you can reveal from anywhere.</p></details>
+
+          <h2 id="d-contracts">Contracts</h2>
+          <div id="contracts" class="contracts"></div>
+        </article>
+      </div>
     </section>
   </main>
-  <footer><span>PVP · Elysium (99901)</span><span id="addr" class="mono"></span></footer>
+
+  <footer>
+    <div class="foot-brand"><span class="brand"><span class="up">P</span><span class="vs">v</span><span class="dn">P</span></span><span class="muted small">Players against players on Elysium (99901). Unaudited: stake only what you can lose.</span></div>
+    <div class="foot-links"><a href="#/docs">Docs</a><a href="#d-risks">Risks</a><a href="#d-contracts">Contracts</a></div>
+  </footer>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
