@@ -1,9 +1,5 @@
-import '@fontsource-variable/unbounded';
-import '@fontsource-variable/inter';
-import '@fontsource/jetbrains-mono/400.css';
-import '@fontsource/jetbrains-mono/600.css';
 import './style.css';
-import './field';
+import './reveal';
 import { parseEther, type Address } from 'viem';
 import {
   pc, pvpAbi, ARENA, ENGINE, TOKEN, PRESETS, UP, DOWN, FEE_BPS, PRICE_GRACE, EXPLORER, store, syncClock, nowS,
@@ -34,7 +30,7 @@ function route() {
   $('menu').setAttribute('aria-expanded', 'false');
   if (target) requestAnimationFrame(() => target!.scrollIntoView({ behavior: 'smooth' }));
   else window.scrollTo({ top: 0 });
-  document.title = view === 'home' ? 'PVP · Up vs down on Elysium' : `${TITLES[view]} · PVP`;
+  document.title = view === 'home' ? 'PVP: up vs down on Elysium' : `${TITLES[view]}, PVP`;
   if (view === 'board') refreshBoard();
   render();
 }
@@ -60,7 +56,7 @@ function banner() {
 
 // ================================================================== shared bits
 const mkt = (id: number) => S.markets.find((m) => m.id === id);
-const sideTag = (s: number | boolean) => (s === UP || s === true ? '<span class="tag up">UP</span>' : '<span class="tag dn">DOWN</span>');
+const sideTag = (s: number | boolean) => (s === UP || s === true ? '<span class="tag up">Up</span>' : '<span class="tag dn">Down</span>');
 const isUp = (m: Market, a: number, b: number) => { const coinUp = m.hypeIs0 ? b < a : b > a; return m.hypeMeasured ? !coinUp : coinUp; };
 const potOf = (m: Market) => S.rounds.get(key(m.id, roundNow(m)))?.total ?? 0n;
 function liveChange(m: Market) {
@@ -83,7 +79,7 @@ function marketCard(m: Market, compactCard = false): string {
     const lock = Math.ceil((nowS() + 1) / m.period) * m.period;
     const w = m.window >= 60 ? `${m.window / 60}-minute` : `${m.window}-second`;
     return `<article class="card">${head}
-      <div class="clock"><span>${periodName(m.period)} rounds · next boundary</span><b data-count="${lock}">${span(lock - nowS())}</b></div>
+      <div class="clock"><span>${periodName(m.period)} rounds, next boundary</span><b data-count="${lock}">${span(lock - nowS())}</b></div>
       <div class="meter"><i data-meter="${lock}" data-period="${m.period}"></i></div>
       <p class="preview-note">Launching soon. Start and end prices will be ${w} averages of this pool.</p></article>`;
   }
@@ -95,9 +91,9 @@ function marketCard(m: Market, compactCard = false): string {
     const pl = lockOf(m, r - 1n);
     if (prev.flags & 1 && m.tick !== undefined) {
       const ch = (priceAt(m, m.tick) / priceAt(m, prev.tickLock) - 1) * 100;
-      running = `<div class="running"><span>Round ${r - 1n} running · ${hype(prev.total)} HYPE</span><b class="${ch >= 0 ? 'up' : 'dn'}">${ch >= 0 ? '▲' : '▼'} ${pct(ch)} vs start</b></div>`;
-    } else if (pl + m.window > nowS()) running = `<div class="running"><span>Round ${r - 1n} running · ${hype(prev.total)} HYPE</span><span>start price in <b data-count="${pl + m.window}">${span(pl + m.window - nowS())}</b></span></div>`;
-    else running = `<div class="running"><span>Round ${r - 1n} running · ${hype(prev.total)} HYPE</span><span>start price measured</span></div>`;
+      running = `<div class="running"><span>Round ${r - 1n} running, ${hype(prev.total)} HYPE</span><b class="${ch >= 0 ? 'up' : 'dn'}">${ch >= 0 ? '▲' : '▼'} ${pct(ch)} vs start</b></div>`;
+    } else if (pl + m.window > nowS()) running = `<div class="running"><span>Round ${r - 1n} running, ${hype(prev.total)} HYPE</span><span>start price in <b data-count="${pl + m.window}">${span(pl + m.window - nowS())}</b></span></div>`;
+    else running = `<div class="running"><span>Round ${r - 1n} running, ${hype(prev.total)} HYPE</span><span>start price measured</span></div>`;
   }
   const side = pickSide.get(m.id) ?? UP;
   let play: string;
@@ -113,9 +109,9 @@ function marketCard(m: Market, compactCard = false): string {
   }
   const mine = S.mine.find((x) => x.m === m.id && x.r === r);
   return `<article class="card">${head}
-    <div class="clock"><span>Round ${r} · entries close in</span><b data-count="${lock}">${span(lock - nowS())}</b></div>
+    <div class="clock"><span>Round ${r}: entries close in</span><b data-count="${lock}">${span(lock - nowS())}</b></div>
     <div class="meter"><i data-meter="${lock}" data-period="${m.period}"></i></div>
-    <div class="pot"><span>Pot · sides sealed</span><b>${hype(potOf(m))} HYPE</b></div>
+    <div class="pot"><span>Pot, sides sealed</span><b>${hype(potOf(m))} HYPE</b></div>
     ${mine ? `<p class="small muted msg">You're in with ${hype(mine.stake)} HYPE.</p>` : ''}
     ${play}${running}</article>`;
 }
@@ -143,7 +139,7 @@ function renderHome() {
     const top = `<div class="big-price">${px}${ch === undefined ? '' : `<small class="${ch >= 0 ? 'up' : 'dn'}">${pct(ch)} 1h</small>`}</div>${spark(series(f), 300, 70)}`;
     if (f.live) {
       const r = roundNow(f), lock = lockOf(f, r);
-      fe.innerHTML = `<div class="lbl"><span class="pair">${esc(f.label)}</span><span class="pill">${periodShort(f.period)} · round ${r}</span></div>${top}
+      fe.innerHTML = `<div class="lbl"><span class="pair">${esc(f.label)}</span><span class="pill">${periodShort(f.period)}, round ${r}</span></div>${top}
         <div class="lbl"><span>Entries close in</span><span>Pot, sides sealed</span></div>
         <div class="lbl"><span class="countdown" data-count="${lock}">${span(lock - nowS())}</span><b class="countdown">${hype(potOf(f), 2)}</b></div>
         <div class="meter"><i data-meter="${lock}" data-period="${f.period}"></i></div>
@@ -152,7 +148,7 @@ function renderHome() {
       const nb = Math.ceil((nowS() + 1) / 300) * 300;
       fe.innerHTML = `<div class="lbl"><span class="pair">${esc(f.label)}</span><span class="pill">live from Elysium</span></div>${top}
         <div class="lbl"><span>Next 5-minute boundary</span><span>Launch markets</span></div>
-        <div class="lbl"><span class="countdown" data-count="${nb}">${span(nb - nowS())}</span><b>5m · 15m · 1h · 4h</b></div>
+        <div class="lbl"><span class="countdown" data-count="${nb}">${span(nb - nowS())}</span><b>5m, 15m, 1h, 4h</b></div>
         <a class="btn wide ghost" href="#/docs">Read how it works</a>`;
     }
   }
@@ -188,7 +184,7 @@ function renderMine() {
   box.innerHTML = S.mine.map((x) => {
     const m = mkt(x.m);
     const known = Number(store.get(`pvp:side:${ARENA}:${x.m}:${x.r}:${account}`.toLowerCase()) ?? 0);
-    const tag = x.side ? sideTag(x.side) : known ? `${sideTag(known)}<span class="tag mut">sealed</span>` : '<span class="tag mut">SEALED</span>';
+    const tag = x.side ? sideTag(x.side) : known ? `${sideTag(known)}<span class="tag mut">sealed</span>` : '<span class="tag mut">Sealed</span>';
     let right: string;
     if (t < x.end) right = `<span class="mono small">runs <b data-count="${x.end}">${span(x.end - t)}</b></span>`;
     else if (t < x.revealEnd) right = x.side ? `<span class="mono small">claim in <b data-count="${x.revealEnd}">${span(x.revealEnd - t)}</b></span>` : `<button class="btn pink small" data-reveal="${x.m}:${x.r}">Reveal</button>`;
@@ -196,7 +192,7 @@ function renderMine() {
     else if (x.winner === 0) right = `<button class="btn small" data-claim="${x.m}:${x.r}">${x.flags & 3 ? 'Refund' : 'Claim'}</button>`;
     else if (x.winner === x.side) right = `<button class="btn small" data-claim="${x.m}:${x.r}">Claim win</button>`;
     else right = '<span class="dn small">lost</span>';
-    return `<div class="row"><div class="who">${tag}<span>${esc(m?.label ?? `market ${x.m}`)} · ${m ? periodShort(m.period) : ''} · round ${x.r}</span><span class="sub mono">${hype(x.stake)} HYPE</span></div>${right}</div>`;
+    return `<div class="row"><div class="who">${tag}<span>${esc(m?.label ?? `market ${x.m}`)}, ${m ? periodShort(m.period) : ''}, round ${x.r}</span><span class="sub mono">${hype(x.stake)} HYPE</span></div>${right}</div>`;
   }).join('');
 }
 
@@ -303,11 +299,11 @@ function duelRow(d: Duel): string {
   if (!m) return '';
   const t = nowS();
   const mine = !!account && [d.maker, d.taker].some((x) => x.toLowerCase() === account!.toLowerCase());
-  const what = `${esc(m.label)} · ${periodShort(m.period)}`;
+  const what = `${esc(m.label)}, ${periodShort(m.period)}`;
   if (d.state === 0) {
-    if (d.deadline <= t) return `<div class="row"><div class="who"><span class="mono">${short(d.maker)}</span>${sideTag(d.makerUp)}<span>${what}</span><span class="sub mono">${hype(d.stake)} HYPE · expired</span></div><button class="btn ghost small" data-cancel="${d.id}">Return stake</button></div>`;
-    const right = mine ? `<button class="btn ghost small" data-cancel="${d.id}">Cancel</button>` : `<button class="btn ${d.makerUp ? 'pink' : ''} small" data-take="${d.id}" data-stake="${d.stake}">Take ${d.makerUp ? 'DOWN' : 'UP'}</button>`;
-    return `<div class="row"><div class="who"><span class="mono">${short(d.maker)}</span><span class="sub">says</span>${sideTag(d.makerUp)}<span>${what}</span><span class="sub mono">${hype(d.stake)} HYPE · open <b data-count="${d.deadline}">${span(d.deadline - t)}</b></span></div>${right}</div>`;
+    if (d.deadline <= t) return `<div class="row"><div class="who"><span class="mono">${short(d.maker)}</span>${sideTag(d.makerUp)}<span>${what}</span><span class="sub mono">${hype(d.stake)} HYPE, expired</span></div><button class="btn ghost small" data-cancel="${d.id}">Return stake</button></div>`;
+    const right = mine ? `<button class="btn ghost small" data-cancel="${d.id}">Cancel</button>` : `<button class="btn ${d.makerUp ? 'pink' : ''} small" data-take="${d.id}" data-stake="${d.stake}">Take ${d.makerUp ? 'down' : 'up'}</button>`;
+    return `<div class="row"><div class="who"><span class="mono">${short(d.maker)}</span><span class="sub">says</span>${sideTag(d.makerUp)}<span>${what}</span><span class="sub mono">${hype(d.stake)} HYPE, open <b data-count="${d.deadline}">${span(d.deadline - t)}</b></span></div>${right}</div>`;
   }
   if (d.state === 1) {
     const end = d.start + m.period;
@@ -324,7 +320,7 @@ function duelRow(d: Duel): string {
 }
 function renderDuels() {
   const sel = $('du-market') as HTMLSelectElement;
-  const opts = S.markets.filter((m) => m.live && m.ready).map((m) => `<option value="${m.id}">${esc(m.label)} · ${periodName(m.period)}</option>`).join('');
+  const opts = S.markets.filter((m) => m.live && m.ready).map((m) => `<option value="${m.id}">${esc(m.label)}, ${periodName(m.period)}</option>`).join('');
   if (sel.dataset.sig !== opts) { const v = sel.value; sel.innerHTML = opts || '<option value="">No markets yet</option>'; sel.dataset.sig = opts; if (v) sel.value = v; }
   const t = nowS();
   const open = S.duels.filter((d) => d.state === 0);
@@ -376,7 +372,7 @@ function renderBoard() {
       const m = mkt(h.m)!;
       const priced = (h.round.flags & 3) === 3;
       const mv = priced ? (priceAt(m, h.round.tickEnd) / priceAt(m, h.round.tickLock) - 1) * 100 : undefined;
-      const res = h.round.flags & 4 ? '<span class="tag mut">VOID</span>' : !priced ? '<span class="tag mut">PENDING</span>' : h.winner ? sideTag(h.winner) : '<span class="tag mut">REFUND</span>';
+      const res = h.round.flags & 4 ? '<span class="tag mut">Void</span>' : !priced ? '<span class="tag mut">Pending</span>' : h.winner ? sideTag(h.winner) : '<span class="tag mut">Refund</span>';
       const mult = h.winner && h.winPool > 0n ? `${(1 + (Number(h.losePool) / Number(h.winPool)) * 0.98).toFixed(2)}×` : '–';
       return `<tr><td>${esc(m.label)} <span class="muted small">${periodShort(m.period)}</span></td><td class="mono">${h.r}</td><td class="num">${hype(h.round.total, 2)}</td><td class="num ${mv === undefined ? '' : mv >= 0 ? 'up' : 'dn'}">${mv === undefined ? '–' : pct(mv)}</td><td>${res}</td><td class="num">${mult}</td></tr>`;
     }).join('')}</tbody></table>`
@@ -400,7 +396,7 @@ function burnKpis(): string[] {
     k(`${sym} burned`, burned, share),
     k('HYPE spent on burns', b?.spent !== undefined ? hype(b.spent, 2) : '–', b?.runs !== undefined ? `${b.runs} run${b.runs === 1n ? '' : 's'}` : 'by the burn engine'),
     k('Fees earned', b && live ? hype(b.feesPending + b.feesFlushed, 3) : '–', '2% of winnings, all time'),
-    k('Waiting to burn', b && live ? hype(b.feesPending + (b.engineBal ?? 0n), 3) : '–', b?.engineBal !== undefined ? `${hype(b.feesPending)} in arena · ${hype(b.engineBal)} in engine` : 'HYPE'),
+    k('Waiting to burn', b && live ? hype(b.feesPending + (b.engineBal ?? 0n), 3) : '–', b?.engineBal !== undefined ? `${hype(b.feesPending)} in arena, ${hype(b.engineBal)} in engine` : 'HYPE'),
   ];
 }
 function renderBurn() {

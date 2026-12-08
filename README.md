@@ -38,6 +38,7 @@ npm run compile      # contracts + ABIs into web/src/generated
 npm test             # 30 fork tests against Elysium (pinned block, ~3 min)
 npm run build        # site in web/dist
 npm run e2e          # browser end-to-end on a local fork, screenshots in e2e-out/ (needs Playwright on NODE_PATH or installed)
+node brand/render.cjs   # launch kit: brand/pvp-trailer.mp4, x-banner.png, x-avatar.png and web/public/og.png
 ```
 
 Tests fork Elysium through `scripts/fork-proxy.cjs`, which answers storage reads of contracts created after the
@@ -67,3 +68,8 @@ Site env: `VITE_PVP`, `VITE_PVP_FROM` (deploy block), `VITE_BURN_ENGINE`, `VITE_
   Liquidity can also leave a pool after its market opens.
 - **Lose your salt, lose your stake.** Reveal within six hours of the round's end (ideally the first hour).
 - **BurnEngine owner** can change the operator (who triggers burns); nobody can withdraw from it.
+
+## Credits
+
+- Hero photograph: a fencing bout in Rio de Janeiro by [Micaela Parente](https://unsplash.com/@mparente) on [Unsplash](https://unsplash.com/photos/YGgKE6aHaUw) (Unsplash License). Self-hosted as AVIF/WebP in `web/public/img`; `piste-cut-*` is the fencers and piste cut out of the same frame so they stand in front of the wordmark.
+- Type: [Gloock](https://github.com/duartp/gloock) and [Archivo](https://github.com/Omnibus-Type/Archivo), SIL Open Font License, self-hosted in `web/public/fonts`.

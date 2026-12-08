@@ -3,17 +3,24 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>PVP · Up vs down on Elysium</title>
+  <title>PVP: up vs down on Elysium</title>
   <meta name="description" content="Sealed up/down rounds and 1v1 duels on Elysium pool prices. Your side stays hidden until the round ends. Winners take the losers' stakes; there is no house. Fees buy and burn $PVP." />
-  <meta name="theme-color" content="#05080a" />
-  <meta property="og:title" content="PVP · Up vs down on Elysium" />
+  <meta name="theme-color" content="#101010" />
+  <meta property="og:image" content="/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" href="/fonts/gloock.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" as="image" type="image/avif" imagesrcset="/img/piste-1200.avif 1200w, /img/piste-2000.avif 2000w, /img/piste-3000.avif 3000w" imagesizes="140vw" />
+  <meta property="og:title" content="PVP: up vs down on Elysium" />
   <meta property="og:description" content="Players against players. Sealed sides, no house, fees burn $PVP." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2305080a'/%3E%3Cpath d='M6 21 13 11l3 5' stroke='%236ff3e6' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Cpath d='m16 16 3 5 7-10' stroke='%23ff8fd0' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 </head>
 <body>
-  <canvas id="field" aria-hidden="true"></canvas>
+  <a class="skip" href="#main">Skip to content</a>
   <header class="bar">
-    <a class="brand" href="#/" aria-label="PVP home"><span class="up">P</span><span class="vs">v</span><span class="dn">P</span></a>
+    <a class="brand" href="#/" aria-label="PVP home">PVP</a>
     <nav id="nav" aria-label="Main">
       <a href="#/arena" data-nav="arena">Arena</a>
       <a href="#/duels" data-nav="duels">Duels</a>
@@ -22,86 +29,117 @@
       <a href="#/docs" data-nav="docs">Docs</a>
     </nav>
     <span class="net"><i></i>Elysium</span>
-    <button id="connect" class="btn small">Connect</button>
-    <button id="menu" class="menu-btn" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+    <button id="connect" class="btn ghost small">Connect</button>
+    <button id="menu" class="btn ghost small menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="nav">Menu</button>
   </header>
   <div id="banner" class="banner" hidden></div>
 
-  <main>
+  <main id="main">
     <!-- ================================================================ HOME -->
     <section data-view="home">
       <div class="hero">
-        <div class="hero-copy">
-          <p class="kicker"><span class="dot"></span>Elysium · players vs players · no house</p>
-          <h1><span class="up">Up</span> <i>vs</i> <span class="dn">down.</span><br />Nobody sees your&nbsp;side.</h1>
-          <p class="lede">Stake HYPE on where an Elysium price goes next. Your side goes on chain as a hash, so no bot or whale can read the pot. When the round ends, the winners split everything the losers staked. Or call someone out in a duel.</p>
+        <div class="hero-text">
+          <h1 class="display">Nobody sees your side.</h1>
+          <p class="lede">Stake HYPE on where an Elysium price goes next. Your side goes on chain sealed, and when the round ends the winners split everything the losers staked.</p>
+          <p class="quiet">Players against players. No house. The 2% fee burns $PVP.</p>
           <div class="cta">
-            <a class="btn big" href="#/arena">Enter the arena</a>
-            <a class="btn big ghost" href="#how">How a round works</a>
+            <a class="btn ghost" href="#/arena">Enter the arena</a>
+            <a class="btn ghost" href="#how">How a round works</a>
           </div>
-          <dl class="stats">
-            <div><dt>HYPE in open rounds</dt><dd id="s-pot">–</dd></div>
-            <div><dt>Live markets</dt><dd id="s-markets">–</dd></div>
-            <div><dt>Open duels</dt><dd id="s-duels">–</dd></div>
-            <div><dt>$PVP burned</dt><dd id="s-burned">–</dd></div>
-          </dl>
         </div>
-        <aside class="hero-card" id="featured" aria-live="polite"><div class="skeleton"></div></aside>
+        <figure class="wordmark">
+          <div class="piste">
+            <div class="pi-ph"><picture><source type="image/avif" srcset="/img/piste-1200.avif 1200w, /img/piste-2000.avif 2000w, /img/piste-3000.avif 3000w" sizes="140vw" /><source type="image/webp" srcset="/img/piste-1200.webp 1200w, /img/piste-2000.webp 2000w, /img/piste-3000.webp 3000w" sizes="140vw" /><img src="/img/piste-2000.webp" width="5472" height="3648" alt="" fetchpriority="high" decoding="async" /></picture></div>
+            <svg class="pi-type wide" viewBox="0 900 5472 2600" aria-hidden="true"><defs><linearGradient id="flood-w" x1="0" y1="1430" x2="0" y2="2700" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#34322f" /><stop offset="1" stop-color="#8c877e" /></linearGradient></defs><text x="2845" y="2700" text-anchor="middle" font-size="1815" fill="url(#flood-w)">PVP</text></svg>
+            <svg class="pi-type narrow" viewBox="766 620 3940 2700" aria-hidden="true"><defs><linearGradient id="flood-n" x1="0" y1="1430" x2="0" y2="2700" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#34322f" /><stop offset="1" stop-color="#8c877e" /></linearGradient></defs><text x="2845" y="2700" text-anchor="middle" font-size="1815" fill="url(#flood-n)">PVP</text></svg>
+            <div class="pi-ph pi-cut"><picture><source type="image/avif" srcset="/img/piste-cut-1200.avif 1200w, /img/piste-cut-2000.avif 2000w, /img/piste-cut-3000.avif 3000w" sizes="140vw" /><source type="image/webp" srcset="/img/piste-cut-1200.webp 1200w, /img/piste-cut-2000.webp 2000w, /img/piste-cut-3000.webp 3000w" sizes="140vw" /><img src="/img/piste-cut-2000.webp" width="5472" height="3648" alt="" decoding="async" /></picture></div>
+          </div>
+          <figcaption class="sr">The letters PVP stand in the dark behind two fencers lunging at each other on a lit piste, a scoreboard reading 13 to 11 at the side.</figcaption>
+        </figure>
+        <p class="credit">Photograph by <a href="https://unsplash.com/photos/YGgKE6aHaUw" target="_blank" rel="noopener">Micaela Parente</a> on Unsplash</p>
       </div>
 
-      <div id="how" class="how">
-        <div class="section-head"><p class="eyebrow">A round in 10 seconds</p><h2>Seal. Run. Split.</h2></div>
-        <div class="timeline" aria-hidden="true">
-          <div class="seg seal"><b>Seal</b><span>one period</span></div>
-          <div class="seg run"><b>Run</b><span>one period</span></div>
-          <div class="seg reveal"><b>Reveal</b><span>6 hours</span></div>
-          <i class="cursor"></i>
+      <dl class="stats">
+        <div><dt>HYPE in open rounds</dt><dd id="s-pot">–</dd></div>
+        <div><dt>Live markets</dt><dd id="s-markets">–</dd></div>
+        <div><dt>Open duels</dt><dd id="s-duels">–</dd></div>
+        <div><dt>$PVP burned</dt><dd id="s-burned">–</dd></div>
+      </dl>
+
+      <div class="block grid">
+        <p class="label">Live now</p>
+        <div>
+          <h2>The round closing next.</h2>
+          <aside class="hero-card" id="featured" aria-live="polite"><div class="skeleton"></div></aside>
         </div>
-        <ol class="steps">
-          <li><span class="n">01</span><h3>Pick a side, stake HYPE</h3><p>Up or down. Only a hash of your side goes on chain, so the pot can't be read or front-run.</p></li>
-          <li><span class="n">02</span><h3>Entries close, the price runs</h3><p>The start price is averaged over the first part of the run, the end price over the last. Both are measured after entries close.</p></li>
-          <li><span class="n">03</span><h3>Reveal, winners split the pot</h3><p>Open your side once the round ends. Revealed winners take the losers' stakes pro rata, less 2%. Unrevealed stakes lose.</p></li>
-        </ol>
-        <div class="example">
-          <p><b>Example.</b> The pot has <span class="up">40 HYPE up</span> and <span class="dn">25 HYPE down</span>. You staked 10 down, and HYPE falls.</p>
-          <p class="mono">you get 10 + 40 × 10⁄25 × 0.98 = <b class="dn">25.68 HYPE</b></p>
+      </div>
+
+      <div id="how" class="block grid how">
+        <p class="label">A round in 10 seconds</p>
+        <div>
+          <h2>Seal. Run. Split.</h2>
+          <div class="timeline reveal" aria-hidden="true">
+            <div class="seg seal"><b>Seal</b><span>one period</span></div>
+            <div class="seg run"><b>Run</b><span>one period</span></div>
+            <div class="seg reveal-seg"><b>Reveal</b><span>6 hours</span></div>
+            <i class="cursor"></i>
+          </div>
+          <ol class="steps reveal">
+            <li><span class="n">1</span><h3>Pick a side, stake HYPE</h3><p>Up or down. Only a hash of your side goes on chain, so the pot can't be read or front-run.</p></li>
+            <li><span class="n">2</span><h3>Entries close, the price runs</h3><p>The start price is averaged over the first part of the run, the end price over the last. Both are measured after entries close.</p></li>
+            <li><span class="n">3</span><h3>Reveal, winners split the pot</h3><p>Open your side once the round ends. Revealed winners take the losers' stakes pro rata, less 2%. Unrevealed stakes lose.</p></li>
+          </ol>
+          <div class="example reveal">
+            <p>The pot has <span class="up">40 HYPE up</span> and <span class="dn">25 HYPE down</span>. You staked 10 down, and HYPE falls.</p>
+            <p class="calc">You get 10 + 40 × 10⁄25 × 0.98 = <b class="dn">25.68 HYPE</b></p>
+          </div>
         </div>
       </div>
 
       <div class="block">
-        <div class="section-head row-head"><div><p class="eyebrow">Live markets</p><h2>Rounds closing now</h2></div><a class="btn ghost" href="#/arena">All markets →</a></div>
-        <div id="home-markets" class="grid"></div>
+        <div class="grid">
+          <p class="label">Live markets</p>
+          <div class="row-head"><h2>Rounds closing now.</h2><a class="btn ghost small" href="#/arena">All markets</a></div>
+        </div>
+        <div id="home-markets" class="grid-cards"></div>
       </div>
 
-      <div class="block split">
+      <div class="block grid">
+        <p class="label">Duels</p>
+        <div class="split">
+          <div>
+            <h2>Call someone out.</h2>
+            <p class="muted">Post a side and a stake on any market. Whoever takes the other side matches it. One period later anyone settles, and the winner takes both stakes less 2%.</p>
+            <a class="btn ghost" href="#/duels">Open the duel lobby</a>
+          </div>
+          <div id="home-duels" class="list lined"></div>
+        </div>
+      </div>
+
+      <div class="block grid">
+        <p class="label">Fees</p>
+        <div class="split">
+          <div>
+            <h2>Every fee burns $PVP.</h2>
+            <p class="muted">The only fee is 2% of winnings. It goes to a burn engine that can do one thing: buy $PVP in its Montra pool and send it to the dead address. No withdraw function, no treasury.</p>
+            <a class="btn ghost" href="#/burn">Burn stats</a>
+          </div>
+          <div id="home-burn" class="burn-mini"></div>
+        </div>
+      </div>
+
+      <div class="block grid truth">
+        <p class="label">Straight talk</p>
         <div>
-          <p class="eyebrow">Duels</p>
-          <h2>Call someone out.</h2>
-          <p class="muted">Post a side and a stake on any market. Whoever takes the other side matches it. One period later anyone settles, and the winner takes both stakes less 2%.</p>
-          <a class="btn" href="#/duels">Open the duel lobby</a>
+          <h2>What's true, and what isn't.</h2>
+          <div class="cards reveal">
+            <article><h3 class="up">No house</h3><p>You play against other players. The contracts hold stakes and pay winners; they never take a side.</p></article>
+            <article><h3 class="up">No admin</h3><p>No owner, no pause, no upgrade on the arena. The rules are constants in the code.</p></article>
+            <article><h3 class="dn">Unaudited</h3><p>The contracts have not had an external audit. Stake only what you can afford to lose.</p></article>
+            <article><h3 class="dn">Prices can be pushed</h3><p>Results come from pool TWAPs. Moving one costs real money, more on deep pools and long windows, but it's possible.</p></article>
+          </div>
+          <p class="more"><a href="#d-risks">Read the rules and risks</a></p>
         </div>
-        <div id="home-duels" class="panel list"></div>
-      </div>
-
-      <div class="block burnband">
-        <div>
-          <p class="eyebrow">Fees</p>
-          <h2>Every fee burns <span class="grad">$PVP</span>.</h2>
-          <p class="muted">The only fee is 2% of winnings. It goes to a burn engine that can do one thing: buy $PVP in its Montra pool and send it to the dead address. No withdraw function, no treasury.</p>
-          <a class="btn ghost" href="#/burn">Burn stats →</a>
-        </div>
-        <div id="home-burn" class="burn-mini"></div>
-      </div>
-
-      <div class="block truth">
-        <div class="section-head"><p class="eyebrow">Straight talk</p><h2>What's true, and what isn't.</h2></div>
-        <div class="cards">
-          <article><h3 class="up">No house</h3><p>You play against other players. The contracts hold stakes and pay winners; they never take a side.</p></article>
-          <article><h3 class="up">No admin</h3><p>No owner, no pause, no upgrade on the arena. The rules are constants in the code.</p></article>
-          <article><h3 class="dn">Unaudited</h3><p>The contracts have not had an external audit. Stake only what you can afford to lose.</p></article>
-          <article><h3 class="dn">Prices can be pushed</h3><p>Results come from pool TWAPs. Moving one costs real money, more on deep pools and long windows, but it's possible.</p></article>
-        </div>
-        <p class="center"><a href="#d-risks">Read the rules and risks →</a></p>
       </div>
     </section>
 
@@ -250,9 +288,13 @@
     </section>
   </main>
 
-  <footer>
-    <div class="foot-brand"><span class="brand"><span class="up">P</span><span class="vs">v</span><span class="dn">P</span></span><span class="muted small">Players against players on Elysium (99901). Unaudited: stake only what you can lose.</span></div>
-    <div class="foot-links"><a href="#/docs">Docs</a><a href="#d-risks">Risks</a><a href="#d-contracts">Contracts</a></div>
+  <footer class="foot">
+    <div class="wrap">
+      <p class="statement">PVP is a sealed up-or-down arena on Elysium where players only ever play each other, and every fee burns $PVP.</p>
+      <nav class="foot-links" aria-label="Footer"><a href="#/arena">Arena</a><a href="#/duels">Duels</a><a href="#/board">Leaderboard</a><a href="#/burn">$PVP burn</a><a href="#/docs">Docs</a><a href="#d-risks">Risks</a><a href="#d-contracts">Contracts</a></nav>
+      <p class="fine">Players against players on Elysium (99901). Unaudited: stake only what you can afford to lose. Nothing here is investment advice.
+        Photograph by <a href="https://unsplash.com/@mparente" target="_blank" rel="noopener">Micaela Parente</a> on Unsplash (Unsplash License). Type: Gloock and Archivo (SIL Open Font License).</p>
+    </div>
   </footer>
   <script type="module" src="/src/main.ts"></script>
 </body>

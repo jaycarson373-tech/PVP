@@ -1,0 +1,117 @@
+<!doctype html>
+<html><head><meta charset="utf-8" />
+<title>PVP trailer</title>
+<!-- 1280x720, about 25 s. Recorded by render.cjs: window.START marks the start of the timeline, window.DONE its end. -->
+<style>
+  @font-face { font-family: Gloock; src: url(../web/public/fonts/gloock.woff2) format("woff2"); }
+  @font-face { font-family: Archivo; src: url(../web/public/fonts/archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; }
+  :root { --bg:#101010; --ink:#eceae4; --ink2:#c9c6bf; --muted:#9a978f; --faint:#6f6c66; --line:rgba(236,234,228,.12); --line2:rgba(236,234,228,.26); --up:#79bf86; --dn:#e0645c; }
+  html,body { margin:0; width:1280px; height:720px; overflow:hidden; background:var(--bg); color:var(--ink); font-family:Archivo,sans-serif; }
+  .scene { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; opacity:0; transition:opacity .7s ease; }
+  .scene.on { opacity:1; }
+  .big { font:400 96px/1.02 Gloock,serif; letter-spacing:-.015em; text-align:center; }
+  .mid { font:400 62px/1.06 Gloock,serif; letter-spacing:-.01em; text-align:center; }
+  .small { font-size:18px; color:var(--muted); margin-top:26px; text-align:center; }
+  .num { font-weight:300; font-stretch:80%; font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+  .rise { opacity:0; transform:translateY(16px); transition:opacity .9s cubic-bezier(.23,1,.32,1), transform .9s cubic-bezier(.23,1,.32,1); }
+  .on .rise { opacity:1; transform:none; }
+  .on .d1 { transition-delay:.3s } .on .d2 { transition-delay:.6s } .on .d3 { transition-delay:.9s } .on .d4 { transition-delay:1.3s }
+  .photo { position:absolute; inset:0; overflow:hidden; }
+  .photo .ph, .photo .cut { position:absolute; left:0; width:100%; } .photo img { display:block; width:100%; }
+  #s1 .ph { top:-16%; opacity:.0; transition:opacity 2.4s ease .2s; } #s1.on .ph { opacity:.55; }
+  #s1 .big { position:relative; margin-top:-330px; }
+  /* sealed */
+  .hash { margin-top:40px; font:300 42px/1 Archivo; font-stretch:85%; letter-spacing:.01em; color:var(--ink2); border-top:1px solid var(--line2); padding-top:22px; min-width:820px; text-align:center; }
+  .hash small { display:block; font:400 16px Archivo; color:var(--muted); margin-top:14px; letter-spacing:0; }
+  .sides { display:flex; gap:12px; margin-top:28px; }
+  .sides span { height:44px; padding:0 26px; border-radius:99px; border:1px solid var(--line2); display:inline-flex; align-items:center; font-size:18px; color:var(--muted); }
+  .sides .u { color:var(--up); border-color:var(--up); background:rgba(121,191,134,.1); }
+  /* timeline */
+  .tl { position:relative; display:grid; grid-template-columns:1fr 1fr .7fr; width:900px; margin-top:44px; border-top:1px solid var(--line2); }
+  .tl div { padding:16px 18px 0 0; display:flex; justify-content:space-between; align-items:baseline; }
+  .tl div + div { padding-left:18px; border-left:1px solid var(--line); }
+  .tl b { font:400 30px Gloock; } .tl span { color:var(--muted); font-size:16px; }
+  .tl i { position:absolute; top:-2px; height:3px; width:40px; background:var(--ink); left:0; }
+  .clock { margin-top:36px; font-size:150px; line-height:1; }
+  /* split */
+  .pot { display:flex; margin-top:40px; border-top:1px solid var(--line2); }
+  .pot div { padding:18px 46px 0; text-align:center; } .pot div + div { border-left:1px solid var(--line); }
+  .pot b { display:block; font-size:64px; line-height:1; } .pot span { font-size:16px; color:var(--muted); }
+  .payout { font-size:120px; line-height:1; margin-top:30px; color:var(--dn); }
+  /* duel */
+  .duel { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:40px; margin-top:44px; border-top:1px solid var(--line2); padding-top:24px; width:900px; }
+  .duel .p { text-align:center; } .duel .p b { display:block; font-size:40px; font-weight:300; font-stretch:85%; } .duel .p span { font-size:18px; }
+  .duel .vs { font:400 46px Gloock; color:var(--muted); }
+  /* burn */
+  .burn { font-size:210px; line-height:1; }
+  /* end */
+  #s7 .ph, #s7 .cut { top:-30%; }
+  #s7 svg { position:absolute; inset:0; width:100%; height:100%; opacity:0; transition:opacity 2.4s ease .4s; }
+  #s7.on svg { opacity:1; }
+  #s7 text { font-family:Gloock; letter-spacing:-20px; }
+  #s7 .tag { position:absolute; left:0; right:0; bottom:40px; text-align:center; font-size:20px; color:var(--ink2); }
+</style></head>
+<body>
+<section class="scene" id="s1">
+  <div class="photo"><div class="ph"><img src="../web/public/img/piste-2000.webp" alt="" /></div></div>
+  <div class="big"><span class="rise">Two sides.</span><br /><span class="rise d2">One winner.</span></div>
+</section>
+<section class="scene" id="s2">
+  <div class="mid rise">Pick up or down. Nobody sees your side.</div>
+  <div class="sides rise d1"><span class="u">▲ Up</span><span>▼ Down</span></div>
+  <div class="hash num rise d2"><span id="hash">0x</span><small>Only a hash of your side goes on chain until the round ends.</small></div>
+</section>
+<section class="scene" id="s3">
+  <div class="mid rise">Seal. Run. Reveal.</div>
+  <div class="tl rise d1"><div><b>Seal</b><span>one period</span></div><div><b>Run</b><span>one period</span></div><div><b>Reveal</b><span>6 hours</span></div><i id="cur"></i></div>
+  <div class="clock num rise d2" id="clock">05:00</div>
+  <div class="small rise d3">Rounds of 5 minutes, 15 minutes, 1 hour or 4 hours, priced from Elysium pool TWAPs.</div>
+</section>
+<section class="scene" id="s4">
+  <div class="mid rise">Winners split what the losers staked.</div>
+  <div class="pot rise d1"><div><b class="num up">40</b><span>HYPE up</span></div><div><b class="num dn">25</b><span>HYPE down</span></div><div><b class="num">10</b><span>your stake, down</span></div></div>
+  <div class="payout num rise d2" id="payout">10.00</div>
+  <div class="small rise d3">HYPE falls. You get 10 + 40 × 10⁄25 × 0.98. There is no house.</div>
+</section>
+<section class="scene" id="s5">
+  <div class="mid rise">Or call someone out.</div>
+  <div class="duel rise d1"><div class="p"><b>0x8f2c…41d0</b><span class="up">says up, 2 HYPE</span></div><div class="vs">v</div><div class="p"><b>0x1b77…c9e3</b><span class="dn">takes down, 2 HYPE</span></div></div>
+  <div class="small rise d2">One period later anyone settles. The winner takes both stakes less 2%.</div>
+</section>
+<section class="scene" id="s6">
+  <div class="burn num" id="burn">0%</div>
+  <div class="mid rise d1" style="font-size:46px">of winnings buys $PVP and burns it.</div>
+  <div class="small rise d2">The burn engine has no withdraw function. Refunds pay nothing.</div>
+</section>
+<section class="scene" id="s7">
+  <div class="photo">
+    <div class="ph"><img src="../web/public/img/piste-2000.webp" alt="" /></div>
+    <svg viewBox="-160 1150 5792 3258" aria-hidden="true"><defs><linearGradient id="fl" x1="0" y1="1430" x2="0" y2="2700" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#34322f"/><stop offset="1" stop-color="#8c877e"/></linearGradient></defs><text x="2845" y="2700" text-anchor="middle" font-size="1815" fill="url(#fl)">PVP</text></svg>
+    <div class="cut"><img src="../web/public/img/piste-cut-2000.webp" alt="" /></div>
+  </div>
+  <div class="tag">Sealed rounds and 1v1 duels on Elysium. Every fee burns $PVP.</div>
+</section>
+<script>
+  const $ = (id) => document.getElementById(id);
+  // the end frame's photo layers follow the svg's view (left -160, top 1150, width 5792 in photo pixels)
+  for (const el of document.querySelectorAll('#s7 .ph, #s7 .cut')) Object.assign(el.style, { left: (160 / 5792 * 100) + '%', top: (-1150 / 3258 * 100) + '%', width: (5472 / 5792 * 100) + '%' });
+  const HEX = '7c1e4a93d05fb2618ce437a95d02e6b1f48c3a7d915e06cb2f8a47d13e9b05c6';
+  const timeline = [['s1', 0, 3400], ['s2', 3400, 7000], ['s3', 7000, 10800], ['s4', 10800, 14800], ['s5', 14800, 18200], ['s6', 18200, 21400], ['s7', 21400, 25600]];
+  window.TOTAL = 25600;
+  function run() {
+    const t0 = performance.now();
+    window.START = performance.timeOrigin + t0;
+    function frame() {
+      const t = performance.now() - t0;
+      for (const [id, a, b] of timeline) $(id).classList.toggle('on', t >= a && t < b);
+      if (t > 4200 && t < 7000) { const n = Math.min(HEX.length, Math.floor((t - 4200) / 30)); $('hash').textContent = '0x' + HEX.slice(0, Math.min(n, 22)) + (n > 22 ? '…' : ''); }
+      if (t > 7400 && t < 10800) { const p = Math.min(1, (t - 7400) / 3200); $('cur').style.left = `calc(${p * 100}% - ${p * 40}px)`; const left = Math.max(0, 300 - Math.floor((t - 7400) / 1000 * 18)); $('clock').textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0'); }
+      if (t > 11800 && t < 14800) { const p = Math.min(1, (t - 11800) / 1800); $('payout').textContent = (10 + 15.68 * (1 - Math.pow(1 - p, 3))).toFixed(2); }
+      if (t > 18500 && t < 21400) { const p = Math.min(1, (t - 18500) / 1500); $('burn').textContent = Math.round(2 * (1 - Math.pow(1 - p, 3)) * 10) / 10 + '%'; }
+      if (t < window.TOTAL) requestAnimationFrame(frame); else window.DONE = true;
+    }
+    requestAnimationFrame(frame);
+  }
+  Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))]).then(() => setTimeout(run, 300));
+</script>
+</body></html>
